@@ -1,137 +1,106 @@
 # sfss
-🔐 SFSS — Secure File Storage System (AES-256 Encryption)
+How to run the SFSS .exe (for non-developers)
+1) Get the EXE
 
-Advanced local file encryption & decryption system built with Python, AES-GCM, and PyQt5.
+Download sfss_gui.exe from your GitHub repository’s Releases page (or from the dist/ folder if you shared it directly).
 
-SFSS (Secure File Storage System) is a lightweight, high-security file encryption application that protects your sensitive data using industry-grade AES-256-GCM encryption.
-It provides both a command-line interface (CLI) and an intuitive graphical user interface (GUI) powered by PyQt5 — allowing users to securely encrypt, decrypt, and verify file integrity in a single click.
+Save it somewhere convenient, e.g. C:\Users\<You>\Downloads or C:\Program Files\SFSS.
 
-🧠 Core Features
+2) (Optional) Check file integrity
 
-⚙️ Encryption
-• Uses AES-256 (Galois/Counter Mode) providing authenticated encryption (confidentiality + integrity).
-• Keys are derived via PBKDF2-HMAC-SHA256 with 200,000 iterations and random 128-bit salts.
-• Stores metadata (filename, timestamp, hash) inside encrypted payload.
+If you publish a SHA-256 checksum with the release, verify it before running:
 
-🔓 Decryption
-• Verifies authenticity and integrity using SHA-256 hash validation.
-• Recovers original metadata automatically.
-• Detects tampering instantly.
+Open PowerShell and run:
 
-🧾 Integrity Verification
-• Every file carries an embedded SHA-256 digest.
-• On decryption, stored and computed hashes are compared — if mismatched, decryption stops.
+Get-FileHash .\sfss_gui.exe -Algorithm SHA256
 
-🧑‍💻 User Interfaces
-CLI — for developers and automation.
-GUI — for everyday users with password field, file picker, and detailed log output.
 
-🧩 Tech Stack
+Compare the output hash to the checksum you provided. If they match, file is unchanged.
 
-Language: Python 3.11+
-Cryptography: cryptography (AESGCM, PBKDF2HMAC)
-GUI: PyQt5
-Packaging: PyInstaller
-Hashing: SHA-256
-Key Derivation: PBKDF2-HMAC-SHA256
-Mode: AES-GCM (Authenticated Encryption)
+3) Unblock the file (if Windows flags it)
 
-🚀 How It Works
+If Windows marks the file as downloaded from the Internet, right-click → Properties → check Unblock (if present) → OK.
 
-Key derivation — user enters password, PBKDF2 creates 256-bit key with random salt.
+4) Run the EXE
 
-AES-GCM encryption — plaintext and metadata encrypted with unique nonces.
+Double-click sfss_gui.exe — the app window should open.
 
-Integrity — ciphertext includes authentication tag and SHA-256 digest.
+If Windows SmartScreen warns “Windows protected your PC”, click More info → Run anyway to proceed (only do this for files you downloaded from a trusted source — i.e., your repo).
 
-Decryption — key regenerated, file verified, restored to original safely.
+Tip: Right-click → Run as administrator only if the app must write to a protected folder. Normal usage does not require admin rights.
 
-🧰 Installation (Developer Mode)
+5) Basic usage (GUI)
 
-Clone the repository
-git clone https://github.com/ronittttt/sfss.git
+Click Browse and select the file you want to encrypt (any file type).
 
-cd sfss
+(Optional) Type an output filename in Output; otherwise the app will create yourfile.ext.enc.
 
-Create a virtual environment
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+Enter a password (strong, memorable — or a randomly generated key you back up).
 
-Install dependencies
-pip install -r requirements.txt
+Click Encrypt. You’ll get a success dialog; the .enc file will appear in the chosen output location.
 
-Run the GUI
-python sfss_gui.py
+To decrypt: Browse to the .enc file, enter the same password, click Decrypt. The original file will be restored (filename from metadata).
 
-💻 Building a Stand-Alone EXE
+6) If you prefer the command line (advanced)
 
-To bundle the app into a single Windows executable:
+If you also generated a CLI EXE (sfss_cli_debug.exe) or an unbundled Python version, usage examples:
 
-pip install pyinstaller
-pyinstaller --onefile --windowed sfss_gui.py
+Encrypt:
 
-The file dist\sfss_gui.exe will be created — you can copy it anywhere and run it without installing Python.
+.\sfss_cli_debug.exe encrypt "C:\path\to\file.pdf"
+# or with custom output
+.\sfss_cli_debug.exe encrypt "C:\path\to\file.pdf" -o "C:\path\to\file.pdf.enc"
 
-⚔️ Security Details
 
-Algorithm: AES-256-GCM
-Key Length: 256 bits
-Nonce Length: 96 bits
-Salt: 128 bits
-PBKDF2 Iterations: 200,000
-Hash: SHA-256
-Integrity: AES-GCM tag + SHA-256
-Encrypted Extension: .enc
-Metadata: filename, timestamp, sha256, file size
+Decrypt:
 
-🪪 File Structure
+.\sfss_cli_debug.exe decrypt "C:\path\to\file.pdf.enc"
+# or specify output
+.\sfss_cli_debug.exe decrypt "C:\path\to\file.pdf.enc" -o "C:\path\to\file.pdf"
 
-sfss/
-│
-├── sfss_cli_debug.py — CLI encryption/decryption module
-├── sfss_gui.py — PyQt5 GUI front-end
-├── requirements.txt — dependencies
-├── .gitignore — excluded folders (venv, build, dist, etc.)
-└── README.md — documentation
 
-🧩 Usage Examples
+(If you only built the GUI exe, use the GUI.)
 
-Encrypt a file (CLI):
-python sfss_cli_debug.py encrypt report.pdf
-→ Output: report.pdf.enc
+7) Troubleshooting
 
-Decrypt a file (CLI):
-python sfss_cli_debug.py decrypt report.pdf.enc
-→ Output: report.pdf
+Nothing happens / app won’t start
 
-Run GUI:
-python sfss_gui.py
-Then select file, enter password, and click Encrypt or Decrypt.
+Try running from PowerShell to see errors:
 
-⚡ Why SFSS?
+cd C:\path\to\
+.\sfss_gui.exe
 
-• No servers — fully offline local encryption.
-• Zero plaintext leakage — all operations done in memory.
-• Detects tampering, truncation, or corruption instantly.
-• Ideal for cybersecurity students, developers, and privacy enthusiasts.
 
-🧑‍🏭 Developer Notes
+If you see a missing DLL error, install the Microsoft Visual C++ Redistributable for Visual Studio (2015–2022). Many PyInstaller bundles require it.
 
-• Upgrade to Argon2 for stronger GPU-resistant key derivation (future).
-• Add progress bar and drag-drop (roadmap).
-• Planned encrypted cloud sync in SFSS v2.
+SmartScreen / Antivirus blocks it
 
-🛠️ Roadmap
+This is common for newly built, unsigned apps. You can:
 
-✔ AES-256-GCM encryption engine
-✔ GUI implementation
-✔ Integrity verification
-☐ Progress bar for large files
-☐ Multi-file encryption
-☐ Keyfile-based mode
-☐ Argon2 KDF
-☐ Cloud sync support
+Click More info → Run anyway in SmartScreen.
 
-📜 License
+Upload the EXE to [VirusTotal] to check community flags.
 
-MIT License — free to use, modify, and distribute with attribution.
+Sign the binary with a code-signing certificate in future releases to avoid warnings.
+
+Decryption fails (authentication/integrity error)
+
+Ensure you used the exact same password used for encryption.
+
+Make sure the .enc file was not modified (corrupted or partially downloaded).
+
+If you tampered the file intentionally, AES-GCM will reject it — that’s expected.
+
+File restored with a different name (collision)
+
+If the tool would overwrite an existing file, it appends .restored1, .restored2, etc. Check the app’s folder.
+
+8) Security advice for users
+
+Use a strong password (long, unique). Consider a password manager.
+
+Back up your password or keyfile — losing it means permanent loss of data.
+
+Don’t store plaintext passwords in unencrypted locations.
+
+Prefer offline use (no need to upload files to internet services).
